@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelo Leitner</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#F6F7FB;
+    color:#374151;
+}
+
+header{
+    background:linear-gradient(135deg,#8B8CFB,#6EC6FF);
+    color:white;
+    text-align:center;
+    padding:25px;
+    box-shadow:0 5px 15px rgba(0,0,0,.12);
+}
+
+header h1{
+    font-size:30px;
+}
+
+.container{
+    max-width:1200px;
+    margin:25px auto;
+    padding:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+}
+
+.panel{
+    background:#FFFFFF;
+    border-radius:20px;
+    padding:22px;
+    box-shadow:0 8px 20px rgba(0,0,0,.08);
+}
+
+h2{
+    color:#6366F1;
+    margin-bottom:15px;
+}
+
+input,
+textarea,
+select{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:2px solid #E5E7EB;
+    border-radius:12px;
+    background:#FAFAFC;
+    color:#374151;
+    transition:.2s;
+}
+
+input:focus,
+textarea:focus,
+select:focus{
+    outline:none;
+    border-color:#6EC6FF;
+    box-shadow:0 0 8px rgba(110,198,255,.3);
+}
+
+textarea{
+    resize:vertical;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border:none;
+    border-radius:12px;
+    background:#6EC6FF;
+    color:white;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.25s;
+}
+
+button:hover{
+    background:#58B7F7;
+    transform:translateY(-2px);
+}
+
+.item{
+    background:#F9FAFB;
+    border-left:6px solid #8B8CFB;
+    padding:15px;
+    margin:12px 0;
+    border-radius:15px;
+    transition:.25s;
+}
+
+.item:hover{
+    background:#F2F6FF;
+}
+
+.small{
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+}
+
+.small button{
+    flex:1;
+}
+
+.small button:first-child{
+    background:#7FD8BE;
+}
+
+.small button:first-child:hover{
+    background:#63C8AA;
+}
+
+.small button:last-child{
+    background:#F59AA3;
+}
+
+.small button:last-child:hover{
+    background:#EC7F8B;
+}
+
+#study{
+    background:#F9FAFB;
+    padding:20px;
+    border-radius:18px;
+    border:2px dashed #D8D9FF;
+    margin-top:15px;
+}
+
+#question{
+    font-size:24px;
+    color:#374151;
+    margin-bottom:15px;
+}
+
+#answer{
+    display:none;
+    background:#EEF9FF;
+    border-left:5px solid #6EC6FF;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:12px;
+    margin-top:15px;
+}
+
+.box{
+    background:#FFF5D8;
+    color:#374151;
+    border-radius:15px;
+    padding:18px;
+    font-weight:bold;
+    text-align:center;
+    box-shadow:0 4px 10px rgba(0,0,0,.05);
+}
+
+hr{
+    border:none;
+    border-top:1px solid #ECECEC;
+    margin:20px 0;
+}
+
+::-webkit-scrollbar{
+    width:10px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#C7D2FE;
+    border-radius:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:#F3F4F6;
+}
+
+@media(max-width:900px){
+
+.grid{
+    grid-template-columns:1fr;
+}
+
+.stats{
+    grid-template-columns:repeat(2,1fr);
+}
+
+}
+</style>
+</head>
+<body>
+<header><h1>📚 Método Leitner</h1></header>
+<div class="container">
+<div class="grid">
+<div class="panel">
+<h2>Nueva tarjeta</h2>
+<input id="q" placeholder="Pregunta">
+<textarea id="a" placeholder="Respuesta"></textarea>
+<button onclick="addCard()">Guardar</button>
+<button onclick="clearAll()">🗑 Eliminar todas</button>
+<hr>
+<h2>Mis tarjetas</h2>
+<div id="cards"></div>
+</div>
+
+<div class="panel">
+<h2>Estudiar</h2>
+<select id="box">
+<option value="1">Caja 1</option><option value="2">Caja 2</option><option value="3">Caja 3</option><option value="4">Caja 4</option><option value="5">Caja 5</option>
+</select>
+<button onclick="nextCard()">Comenzar</button>
+<div id="study" style="display:none">
+<h3 id="question"></h3>
+<div id="answer"></div>
+<div class="small">
+<button onclick="showAnswer()">Mostrar</button>
+<button onclick="correct()">✅</button>
+<button onclick="wrong()">❌</button>
+</div>
+</div>
+<hr>
+<h2>Estadísticas</h2>
+<div class="stats">
+<div class="box" id="b1"></div><div class="box" id="b2"></div><div class="box" id="b3"></div><div class="box" id="b4"></div><div class="box" id="b5"></div>
+</div>
+</div>
+</div>
+</div>
+<script>
+let cards=JSON.parse(localStorage.getItem("leitner")||"[]");
+let current=-1;
+function save(){localStorage.setItem("leitner",JSON.stringify(cards));render();stats();}
+function addCard(){
+const q=document.getElementById("q").value.trim();
+const a=document.getElementById("a").value.trim();
+if(!q||!a)return alert("Completa ambos campos");
+cards.push({q,a,box:1});document.getElementById("q").value="";document.getElementById("a").value="";save();
+}
+function render(){
+const c=document.getElementById("cards");
+c.innerHTML="";
+
+cards.forEach((t,i)=>{
+c.innerHTML+=`
+<div class="item">
+    <b>${t.q}</b><br>
+    Caja ${t.box}
+    <div class="small">
+        <button onclick="editCard(${i})">Editar</button>
+        <button onclick="deleteCard(${i})">Eliminar</button>
+    </div>
+</div>`;
+});
+}
+function editCard(i){
+let q=prompt("Pregunta",cards[i].q); if(q===null)return;
+let a=prompt("Respuesta",cards[i].a); if(a===null)return;
+cards[i].q=q;cards[i].a=a;save();
+}
+function deleteCard(i){
+    cards.splice(i,1);
+    save();
+}
+function clearAll(){if(confirm("¿Eliminar TODAS las tarjetas?")){cards=[];localStorage.removeItem("leitner");render();stats();study.style.display="none";}}
+function stats(){for(let i=1;i<=5;i++)document.getElementById("b"+i).innerHTML="Caja "+i+"<br>"+cards.filter(x=>x.box==i).length;}
+function nextCard(){
+let b=+document.getElementById("box").value;
+let list=cards.map((x,i)=>({...x,i})).filter(x=>x.box==b);
+if(!list.length){alert("No hay tarjetas");return;}
+let c=list[Math.floor(Math.random()*list.length)];
+current=c.i;study.style.display="block";question.textContent=c.q;answer.textContent=c.a;answer.style.display="none";
+}
+function showAnswer(){answer.style.display="block";}
+function correct(){if(current<0)return;if(cards[current].box<5)cards[current].box++;save();nextCard();}
+function wrong(){if(current<0)return;cards[current].box=1;save();nextCard();}
+render();stats();
+</script>
+</body></html>
